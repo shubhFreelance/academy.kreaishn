@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Design tokens: dark navy + electric blue (from the reference screenshot). */
+@theme inline {
+  --color-bg: #070b18;
+  --color-surface: #0b1226;
+  --color-surface-2: #0f1a36;
+  --color-line: #1d3170;
+  --color-fg: #e8ecf8;
+  --color-muted: #8a96b8;
+  --color-faint: #3a4566;
+  --color-accent: #1f6bff;
+  --color-accent-2: #3d8bff;
+  --color-glow: #2a4dff;
+  --font-sans: var(--font-poppins);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@layer components {
+  /* Soft blue radial glow behind hero/section content. */
+  .glow {
+    background:
+      radial-gradient(40rem 28rem at 10% 0%, rgb(42 77 255 / 0.35), transparent 60%),
+      radial-gradient(30rem 22rem at 95% 15%, rgb(31 107 255 / 0.18), transparent 60%);
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, #3d8bff, #1f4fd8 60%, #6aa8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface/80;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2/60 px-3 py-1 text-xs text-fg;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-medium text-white transition hover:bg-accent-2 disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-2 text-sm text-fg transition hover:border-accent;
+  }
+  .input {
+    @apply w-full rounded-full border border-line bg-surface px-4 py-2 text-sm text-fg placeholder:text-muted;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-2);
+  outline-offset: 2px;
+}
