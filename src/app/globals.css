@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
-/* Design tokens: dark navy + electric blue (from the reference screenshot). */
+html,
+body {
+  background: #070b18;
+}
+
+/* Design tokens: dark navy + electric blue (from the reference design). */
 @theme inline {
   --color-bg: #070b18;
   --color-surface: #0b1226;
   --color-surface-2: #0f1a36;
   --color-line: #1d3170;
   --color-fg: #e8ecf8;
-  --color-muted: #8a96b8;
+  --color-muted: #8f9bbd;
   --color-faint: #3a4566;
   --color-accent: #1f6bff;
   --color-accent-2: #3d8bff;
@@ -20,42 +25,109 @@ html {
 }
 
 body {
-  background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 @layer components {
-  /* Soft blue radial glow behind hero/section content. */
+  /* Soft blue light falling from the top-left, like the reference hero. */
   .glow {
     background:
-      radial-gradient(40rem 28rem at 10% 0%, rgb(42 77 255 / 0.35), transparent 60%),
-      radial-gradient(30rem 22rem at 95% 15%, rgb(31 107 255 / 0.18), transparent 60%);
+      radial-gradient(42rem 30rem at 8% -5%, rgb(42 77 255 / 0.38), transparent 62%),
+      radial-gradient(30rem 24rem at 100% 10%, rgb(31 107 255 / 0.16), transparent 60%),
+      radial-gradient(36rem 26rem at 70% 110%, rgb(42 77 255 / 0.14), transparent 60%);
+  }
+  /* Faint circuit grid, faded toward the edges. */
+  .grid-lines {
+    background-image:
+      linear-gradient(rgb(61 139 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(61 139 255 / 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
   }
   .text-gradient {
-    background: linear-gradient(90deg, #3d8bff, #1f4fd8 60%, #6aa8ff);
+    background: linear-gradient(90deg, #4f95ff, #2a5cf0 55%, #79b2ff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .card {
-    @apply rounded-2xl border border-line bg-surface/80;
+  /* Glass surface: translucent navy, blur, hairline blue rim, inner top highlight. */
+  .glass {
+    position: relative;
+    background: linear-gradient(180deg, rgb(15 26 54 / 0.72), rgb(9 15 32 / 0.6));
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgb(61 139 255 / 0.22);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 30px 80px -30px rgb(31 107 255 / 0.45);
+  }
+  /* A slow diagonal light sweep inside a card. */
+  .sheen {
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: -1;
+    background: linear-gradient(115deg, transparent 42%, rgb(121 178 255 / 0.09) 50%, transparent 58%);
+    animation: sheen 7s ease-in-out infinite;
+    pointer-events: none;
   }
   .pill {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2/60 px-3 py-1 text-xs text-fg;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-surface-2/50 px-3 py-1 text-[11px] text-fg/90;
+  }
+  .pill-dot {
+    @apply size-1 rounded-full bg-fg/80;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-medium text-white transition hover:bg-accent-2 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-[0_8px_30px_-8px_rgb(31_107_255/0.8)] transition hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-2 text-sm text-fg transition hover:border-accent;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white/[0.03] px-5 py-2.5 text-sm text-fg transition hover:border-accent-2/70 hover:bg-white/[0.06];
   }
   .input {
-    @apply w-full rounded-full border border-line bg-surface px-4 py-2 text-sm text-fg placeholder:text-muted;
+    @apply w-full rounded-full border border-line bg-bg/60 px-5 py-3 text-sm text-fg transition placeholder:text-muted/70 focus:border-accent-2;
+  }
+}
+
+@keyframes sheen {
+  0%, 15% { transform: translateX(-40%); }
+  60%, 100% { transform: translateX(40%); }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 40px 4px rgb(31 107 255 / 0.45), inset 0 0 24px rgb(121 178 255 / 0.25); }
+  50% { box-shadow: 0 0 70px 14px rgb(31 107 255 / 0.65), inset 0 0 30px rgb(121 178 255 / 0.4); }
+}
+@keyframes trace {
+  to { stroke-dashoffset: -220; }
+}
+
+/* GSAP fades these in; without JS or with reduced motion they are simply visible. */
+[data-reveal] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
   }
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent-2);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }

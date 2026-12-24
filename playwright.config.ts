@@ -1,15 +1,20 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Own port so a dev server (or another app) on :3000 is never mistaken for the app under test.
+const PORT = 3100;
+const BASE_URL = `http://localhost:${PORT}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL: "http://localhost:3000", trace: "on-first-retry" },
+  use: { baseURL: BASE_URL, trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run build && npm start",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    command: `npm run build && npx next start -p ${PORT}`,
+    url: BASE_URL,
+    reuseExistingServer: false,
+    env: { NEXT_PUBLIC_SITE_URL: BASE_URL },
     timeout: 240_000,
   },
 });
