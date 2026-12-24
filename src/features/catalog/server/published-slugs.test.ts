@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const listPublishedSlugs = vi.fn();
 vi.mock("./queries", () => ({ listPublishedSlugs: () => listPublishedSlugs() }));
 
-const { isPublishedSlug, _resetPublishedSlugs } = await import("./published-slugs");
+const { isPublishedSlug, invalidatePublishedSlugs } = await import("./published-slugs");
 
 describe("isPublishedSlug", () => {
   beforeEach(() => {
-    _resetPublishedSlugs();
+    invalidatePublishedSlugs();
     listPublishedSlugs.mockReset();
     vi.useRealTimers();
   });
@@ -25,6 +25,13 @@ describe("isPublishedSlug", () => {
     expect(await isPublishedSlug("new-course")).toBe(false);
     vi.advanceTimersByTime(61_000);
     expect(await isPublishedSlug("new-course")).toBe(true);
+  });
+
+  it("refetches after invalidation (admin published a course)", async () => {
+    listPublishedSlugs.mockResolvedValueOnce([]).mockResolvedValueOnce(["fresh"]);
+    expect(await isPublishedSlug("fresh")).toBe(false);
+    invalidatePublishedSlugs();
+    expect(await isPublishedSlug("fresh")).toBe(true);
   });
 
   it("fails open (lets the page decide) when the lookup errors", async () => {

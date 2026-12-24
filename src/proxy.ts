@@ -41,6 +41,12 @@ export async function proxy(request: NextRequest) {
   }
   if (user && pathname === "/login") return redirectTo("/dashboard");
 
+  // Students never reach /admin (pages and actions also call requireAdmin()).
+  if (user && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
+    const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    if (data?.role !== "admin") return redirectTo("/dashboard");
+  }
+
   const courseSlug = /^\/courses\/([^/]+)$/.exec(pathname)?.[1];
   if (courseSlug && !(await isPublishedSlug(decodeURIComponent(courseSlug)))) {
     return NextResponse.rewrite(new URL("/page-not-found", request.url));

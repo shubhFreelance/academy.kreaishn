@@ -17,8 +17,14 @@ async function AuthNav() {
       </Link>
     );
   }
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   return (
     <>
+      {profile?.role === "admin" && (
+        <Link href="/admin" className="rounded-full px-3 py-2 text-muted transition hover:text-fg">
+          Admin
+        </Link>
+      )}
       <Link href="/dashboard" className="rounded-full px-3 py-2 text-muted transition hover:text-fg">
         Dashboard
       </Link>

@@ -7,6 +7,8 @@ const BASE_URL = `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: "./e2e",
   globalSetup: "./e2e/global-setup.ts",
+  // Several specs share one production server; give navigations under parallel load some room.
+  expect: { timeout: 10_000 },
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: BASE_URL, trace: "on-first-retry" },

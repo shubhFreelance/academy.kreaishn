@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const getUser = vi.fn();
+const roleOf = vi.fn(async () => ({ data: { role: "student" }, error: null }));
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: () => ({ auth: { getUser } }),
+  createServerClient: () => ({
+    auth: { getUser },
+    from: () => ({ select: () => ({ eq: () => ({ single: roleOf }) }) }),
+  }),
 }));
 
 const isPublishedSlug = vi.fn(async (slug: string) => slug === "ai-foundations");
@@ -26,6 +30,21 @@ describe("proxy", () => {
       expect(location.searchParams.get("next")).toBe(path);
     },
   );
+
+  it.each(["/admin", "/admin/courses/x", "/admin/sessions/y/bookings.csv"])("sends students away from %s", async (path) => {
+    getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    roleOf.mockResolvedValueOnce({ data: { role: "student" }, error: null });
+    const res = await proxy(req(path));
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/dashboard");
+  });
+
+  it("lets admins into /admin", async () => {
+    getUser.mockResolvedValue({ data: { user: { id: "a1" } } });
+    roleOf.mockResolvedValueOnce({ data: { role: "admin" }, error: null });
+    const res = await proxy(req("/admin"));
+    expect(res.headers.get("location")).toBeNull();
+  });
 
   it("lets signed-in users through to /dashboard", async () => {
     getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
