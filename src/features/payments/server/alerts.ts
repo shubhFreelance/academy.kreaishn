@@ -1,6 +1,6 @@
 import "server-only";
 
-export type AlertKind = "amount_mismatch" | "refund_required" | "not_found";
+export type AlertKind = "amount_mismatch" | "refund_required" | "not_found" | "cancelled_paid";
 
 /** Payment problems an admin must act on (e.g. refund in the Razorpay dashboard). */
 export async function alertAdmin(kind: AlertKind, details: Record<string, unknown>) {

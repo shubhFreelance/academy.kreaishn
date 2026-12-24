@@ -4,7 +4,8 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { bookingErrorMessage, GENERIC_ERROR } from "../errors";
-import { bookFormSchema } from "../schema";
+import { bookFormSchema, sessionIdSchema } from "../schema";
+import { alertAdmin } from "@/features/payments/server/alerts";
 
 export type BookState = { status: "booked" } | { status: "error"; message: string } | undefined;
 
@@ -28,4 +29,28 @@ export async function bookFreeSession(_prev: BookState, formData: FormData): Pro
   refresh(); // seat counts changed (or someone else took the last seat): rerender the list
   if (error) return { status: "error", message: bookingErrorMessage(error.message) };
   return { status: "booked" };
+}
+
+export type CancelState = { status: "cancelled" } | { status: "error"; message: string } | undefined;
+
+/** Cancels only through the cancel_booking RPC (it checks ownership, status and start time). */
+export async function cancelBooking(_prev: CancelState, formData: FormData): Promise<CancelState> {
+  const parsed = sessionIdSchema.safeParse(formData.get("bookingId"));
+  if (!parsed.success) return { status: "error", message: GENERIC_ERROR };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent("/dashboard")}`);
+
+  const { data, error } = await supabase.rpc("cancel_booking", { p_booking_id: parsed.data });
+  refresh();
+  if (error) return { status: "error", message: bookingErrorMessage(error.message) };
+
+  if (data.razorpay_payment_id && data.amount_paise > 0) {
+    // Paid and confirmed: the refund is manual in the Razorpay dashboard.
+    await alertAdmin("cancelled_paid", { bookingId: data.id, paymentId: data.razorpay_payment_id, amountPaise: data.amount_paise });
+  }
+  return { status: "cancelled" };
 }

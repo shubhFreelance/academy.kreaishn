@@ -39,3 +39,22 @@ export function formatSessionTime(startsAt: string, endsAt: string): string {
 export function seatsLeft(s: { capacity: number; seatsBooked: number }): number {
   return Math.max(0, s.capacity - s.seatsBooked);
 }
+
+// Past bookings: keyset pagination on (created_at, id), newest first.
+export const PAST_PAGE_SIZE = 12;
+const bookingCursorSchema = z.object({ created_at: z.iso.datetime({ offset: true }), id: sessionIdSchema });
+export type BookingCursor = z.infer<typeof bookingCursorSchema>;
+
+export function encodeBookingCursor(c: BookingCursor): string {
+  return Buffer.from(JSON.stringify({ created_at: c.created_at, id: c.id })).toString("base64url");
+}
+
+export function decodeBookingCursor(raw: string | null | undefined): BookingCursor | null {
+  if (!raw) return null;
+  try {
+    const parsed = bookingCursorSchema.safeParse(JSON.parse(Buffer.from(raw, "base64url").toString("utf8")));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
