@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isProtectedPath } from "@/features/auth/schema";
 import { publicEnv } from "@/lib/env";
+import { isPublishedSlug } from "@/features/catalog/server/published-slugs";
 
 // Refreshes the Supabase session cookie on every request and guards /dashboard and /admin.
 // Admin *role* is checked on the server in /admin itself; this only requires a signed-in user.
@@ -39,6 +40,11 @@ export async function proxy(request: NextRequest) {
     return redirectTo(`/login?next=${encodeURIComponent(pathname + search)}`);
   }
   if (user && pathname === "/login") return redirectTo("/dashboard");
+
+  const courseSlug = /^\/courses\/([^/]+)$/.exec(pathname)?.[1];
+  if (courseSlug && !(await isPublishedSlug(decodeURIComponent(courseSlug)))) {
+    return NextResponse.rewrite(new URL("/page-not-found", request.url));
+  }
 
   return response;
 }

@@ -6,6 +6,9 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: () => ({ auth: { getUser } }),
 }));
 
+const isPublishedSlug = vi.fn(async (slug: string) => slug === "ai-foundations");
+vi.mock("@/features/catalog/server/published-slugs", () => ({ isPublishedSlug: (s: string) => isPublishedSlug(s) }));
+
 const { proxy } = await import("./proxy");
 const req = (path: string) => new NextRequest(new URL(path, "http://localhost:3000"));
 
@@ -34,6 +37,22 @@ describe("proxy", () => {
     getUser.mockResolvedValue({ data: { user: null } });
     const res = await proxy(req("/courses/ai-foundations"));
     expect(res.headers.get("location")).toBeNull();
+    expect(res.status).toBe(200);
+  });
+
+  it("rewrites unknown or draft course slugs to the static 404 page", async () => {
+    getUser.mockResolvedValue({ data: { user: null } });
+    const res = await proxy(req("/courses/does-not-exist"));
+    // The rewrite target is prerendered as notFound(), which is what sends the 404 status.
+    expect(res.headers.get("x-middleware-rewrite")).toMatch(/\/page-not-found$/);
+  });
+
+  it("only checks direct course pages, not the catalog", async () => {
+    getUser.mockResolvedValue({ data: { user: null } });
+    isPublishedSlug.mockClear();
+    const res = await proxy(req("/courses"));
+    expect(res.status).toBe(200);
+    expect(isPublishedSlug).not.toHaveBeenCalled();
   });
 
   it("sends signed-in users away from /login", async () => {

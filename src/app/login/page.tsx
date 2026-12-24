@@ -25,7 +25,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <div aria-hidden className="glow pointer-events-none absolute inset-0" />
       <div aria-hidden className="grid-lines pointer-events-none absolute inset-0" />
 
-      <SiteHeader signedIn={false} hideAuth />
+      <SiteHeader hideAuth />
 
       <Reveal className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[1fr_1.05fr]">
         <main className="flex flex-col gap-7">

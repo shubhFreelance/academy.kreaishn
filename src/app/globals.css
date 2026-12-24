@@ -110,8 +110,49 @@ body {
   to { stroke-dashoffset: -220; }
 }
 
+@keyframes type-line {
+  0%, 100% { transform: scaleX(0.35); transform-origin: left; opacity: 0.5; }
+  50% { transform: scaleX(1); transform-origin: left; opacity: 1; }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+@keyframes seat-fill {
+  0%, 35% { background: rgb(61 139 255 / 0.14); box-shadow: none; }
+  50%, 70% { background: #3d8bff; box-shadow: 0 0 10px rgb(61 139 255 / 0.8); }
+  85%, 100% { background: rgb(61 139 255 / 0.14); box-shadow: none; }
+}
+@keyframes ripple {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+@keyframes slide-x {
+  from { transform: translateX(-6rem); }
+  to { transform: translateX(calc(100vw)); }
+}
+
+/* Learning path list: faded until active (driven by LandingMotion on desktop). */
+.level {
+  color: var(--color-faint);
+  transition: color 0.4s ease, transform 0.4s ease;
+}
+.level[data-past="true"] {
+  color: color-mix(in oklab, var(--color-muted) 70%, transparent);
+}
+.level[data-active="true"] {
+  color: var(--color-fg);
+  transform: translateX(6px);
+}
+@media (max-width: 1023px) {
+  .level { color: var(--color-muted); }
+}
+
 /* GSAP fades these in; without JS or with reduced motion they are simply visible. */
-[data-reveal] {
+[data-reveal],
+[data-hero],
+[data-up] {
   opacity: 0;
 }
 
@@ -122,7 +163,9 @@ body {
     animation: none !important;
     transition: none !important;
   }
-  [data-reveal] {
+  [data-reveal],
+  [data-hero],
+  [data-up] {
     opacity: 1 !important;
   }
 }

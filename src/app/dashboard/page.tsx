@@ -47,7 +47,7 @@ export default function DashboardPage() {
     <div className="relative flex min-h-screen flex-col overflow-hidden">
       <div aria-hidden className="glow pointer-events-none absolute inset-0" />
       <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 opacity-60" />
-      <SiteHeader signedIn />
+      <SiteHeader />
 
       <Reveal className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-8 sm:px-8">
         <main>
