@@ -2,11 +2,58 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CardSkeleton } from "@/components/card-skeleton";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 import { getPublishedCourse, listPublishedSlugs } from "@/features/catalog/server/queries";
 import { CourseArt } from "@/features/catalog/components/course-art";
+import { getCourseLessons, getLesson } from "@/features/lessons/server/queries";
+import { LessonList } from "@/features/lessons/components/lesson-list";
+import { LessonPlayer } from "@/features/lessons/components/lesson-player";
+
+async function CourseLessons({
+  courseId,
+  slug,
+  isFree,
+  searchParams,
+}: {
+  courseId: string;
+  slug: string;
+  isFree: boolean;
+  searchParams: PageProps<"/courses/[slug]">["searchParams"];
+}) {
+  const { lesson: requested } = await searchParams;
+  const requestedId = typeof requested === "string" ? requested : null;
+  const { lessons, lockedCount } = await getCourseLessons(courseId);
+  const currentId = requestedId ?? lessons[0]?.id ?? null;
+  const current = currentId ? await getLesson(courseId, currentId) : null;
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div>
+        {current ? (
+          <LessonPlayer lesson={current} />
+        ) : (
+          <div className="grid aspect-video place-items-center rounded-2xl border border-dashed border-line p-8 text-center">
+            <div>
+              <p className="text-lg font-light">{requestedId ? "This lesson is locked" : "No lessons yet"}</p>
+              <p className="mt-2 text-sm text-muted">
+                {requestedId
+                  ? "Book a live session for this course to unlock every lesson."
+                  : "Lessons for this course are on the way."}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="lg:sticky lg:top-6 lg:self-start">
+        <LessonList slug={slug} lessons={lessons} currentId={current?.id ?? null} lockedCount={lockedCount} isFree={isFree} />
+      </div>
+    </div>
+  );
+}
 
 // Prerender published courses at build time; unknown and draft slugs hit notFound().
 // Blocking (not streamed) so notFound() can still send a real 404 status.
@@ -25,7 +72,7 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
     : { title: "Course not found · Kreaishn Academy" };
 }
 
-export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {
+export default async function CoursePage({ params, searchParams }: PageProps<"/courses/[slug]">) {
   const course = await getPublishedCourse((await params).slug);
   if (!course) notFound();
 
@@ -63,6 +110,20 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
         <section aria-labelledby="about" className="glass mt-14 rounded-3xl p-6 sm:p-8">
           <h2 id="about" className="text-lg font-light">About this course</h2>
           <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-muted">{course.description}</p>
+        </section>
+
+        <section id="player" aria-labelledby="lessons-title" className="mt-14 scroll-mt-6">
+          <div className="mb-6 flex items-end justify-between">
+            <div>
+              <p className="text-xs font-medium text-accent-2">Lessons</p>
+              <h2 id="lessons-title" className="mt-2 text-[clamp(1.6rem,3vw,2.25rem)] font-light tracking-[-0.02em]">
+                Learn at your own pace
+              </h2>
+            </div>
+          </div>
+          <Suspense fallback={<CardSkeleton lines={5} className="h-80" />}>
+            <CourseLessons courseId={course.id} slug={course.slug} isFree={course.isFree} searchParams={searchParams} />
+          </Suspense>
         </section>
       </main>
       <SiteFooter />

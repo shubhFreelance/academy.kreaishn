@@ -231,6 +231,9 @@ isOneToOne: true
 "confirm_booking":
 { Args: { "p_amount_paise": number,"p_order_id": string,"p_payment_id": string }; Returns: string
                            },
+"course_lesson_count":
+{ Args: { "p_course_id": string }; Returns: number
+                           },
 "expire_stale_bookings":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
