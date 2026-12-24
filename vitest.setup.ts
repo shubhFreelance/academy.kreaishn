@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+// The real guard throws outside a React Server environment; Next enforces it at build time.
+vi.mock("server-only", () => ({}));
 
 // RTL only auto-cleans with Vitest globals on; unmount between tests explicitly.
 afterEach(cleanup);

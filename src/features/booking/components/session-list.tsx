@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatINR, formatSessionTime, seatsLeft, type UpcomingSession } from "../schema";
 import { BookButton } from "./book-button";
+import { PayButton } from "@/features/payments/components/pay-button";
 
 function Action({ session, slug }: { session: UpcomingSession; slug: string }) {
   if (session.myStatus === "confirmed") {
@@ -19,13 +20,13 @@ function Action({ session, slug }: { session: UpcomingSession; slug: string }) {
     );
   }
   if (session.myStatus === "pending") {
-    return <span className="text-sm text-amber-300">Payment pending</span>;
+    return <PayButton sessionId={session.id} slug={slug} label="Complete payment" />;
   }
   if (seatsLeft(session) === 0) {
     return <span className="rounded-full border border-line px-4 py-2 text-xs text-muted">Session full</span>;
   }
   if (session.pricePaise > 0) {
-    return <span className="rounded-full border border-line px-4 py-2 text-xs text-muted">Paid booking opens soon</span>;
+    return <PayButton sessionId={session.id} slug={slug} label={`Book · ${formatINR(session.pricePaise)}`} />;
   }
   return <BookButton sessionId={session.id} slug={slug} />;
 }

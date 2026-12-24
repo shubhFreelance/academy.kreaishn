@@ -7,6 +7,7 @@ const MESSAGES: Record<string, string> = {
   forbidden: "You're not allowed to do that.",
   booking_not_cancellable: "This booking can't be cancelled.",
   session_started: "This session has already started.",
+  payments_unavailable: "Payments aren't available right now. Please try again later.",
 };
 
 export const GENERIC_ERROR = "Something went wrong. Please try again.";

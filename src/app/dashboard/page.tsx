@@ -42,7 +42,7 @@ async function UpcomingBookings() {
           ) : b.status === "confirmed" ? (
             <span className="text-xs text-muted">Meet link coming soon</span>
           ) : (
-            <span className="text-xs text-amber-300">Payment pending</span>
+            <span className="text-xs text-amber-300">Confirming payment…</span>
           )}
         </li>
       ))}
@@ -86,7 +86,18 @@ async function Greeting() {
   );
 }
 
-export default function DashboardPage() {
+async function PaymentBanner({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
+  const { payment } = await searchParams;
+  if (payment !== "processing") return null;
+  return (
+    <p role="status" className="glass mt-6 rounded-2xl px-5 py-4 text-sm text-fg">
+      Payment received. We&apos;re confirming your seat with Razorpay; it shows as confirmed here within a minute.
+      Refresh if it still says pending.
+    </p>
+  );
+}
+
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden">
       <div aria-hidden className="glow pointer-events-none absolute inset-0" />
@@ -110,6 +121,10 @@ export default function DashboardPage() {
               <Greeting />
             </Suspense>
           </div>
+
+          <Suspense fallback={null}>
+            <PaymentBanner searchParams={searchParams} />
+          </Suspense>
 
           <section data-reveal aria-labelledby="upcoming" className="glass sheen mt-10 rounded-3xl p-6 sm:p-8">
             <h2 id="upcoming" className="text-lg font-light">
