@@ -5,6 +5,50 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { Reveal } from "@/components/reveal";
+import { CardSkeleton } from "@/components/card-skeleton";
+import { getMyUpcomingBookings } from "@/features/booking/server/queries";
+import { formatSessionTime } from "@/features/booking/schema";
+
+async function UpcomingBookings() {
+  const bookings = await getMyUpcomingBookings();
+  if (bookings.length === 0) {
+    return (
+      <>
+        <p className="mt-2 max-w-md text-sm text-muted">
+          You haven&apos;t booked a live class yet. Pick a course to see its upcoming sessions.
+        </p>
+        <Link href="/courses" className="btn mt-6">
+          Browse courses
+        </Link>
+      </>
+    );
+  }
+  return (
+    <ul className="mt-5 flex flex-col gap-3">
+      {bookings.map((b) => (
+        <li key={b.id} className="flex flex-col gap-3 rounded-2xl border border-line/70 bg-bg/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs text-accent-2">
+              <Link href={`/courses/${b.course.slug}`} className="hover:text-fg">{b.course.title}</Link>
+            </p>
+            <p className="mt-1 text-base text-fg">{b.session.title}</p>
+            <p className="mt-0.5 text-sm text-muted">{formatSessionTime(b.session.startsAt, b.session.endsAt)}</p>
+          </div>
+          {b.status === "confirmed" && b.meetUrl ? (
+            <a href={b.meetUrl} target="_blank" rel="noopener noreferrer" className="btn px-5 py-2 text-xs">
+              Join session
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : b.status === "confirmed" ? (
+            <span className="text-xs text-muted">Meet link coming soon</span>
+          ) : (
+            <span className="text-xs text-amber-300">Payment pending</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export const metadata: Metadata = { title: "Dashboard · Kreaishn Academy" };
 
@@ -71,12 +115,9 @@ export default function DashboardPage() {
             <h2 id="upcoming" className="text-lg font-light">
               Your upcoming sessions
             </h2>
-            <p className="mt-2 max-w-md text-sm text-muted">
-              You haven&apos;t booked a live class yet. Pick a course to see its upcoming sessions.
-            </p>
-            <Link href="/#courses" className="btn mt-6">
-              Browse courses
-            </Link>
+            <Suspense fallback={<CardSkeleton lines={2} className="mt-5 !p-0 !border-0 !bg-transparent !shadow-none" />}>
+              <UpcomingBookings />
+            </Suspense>
           </section>
         </main>
       </Reveal>

@@ -12,6 +12,12 @@ import { CourseArt } from "@/features/catalog/components/course-art";
 import { getCourseLessons, getLesson } from "@/features/lessons/server/queries";
 import { LessonList } from "@/features/lessons/components/lesson-list";
 import { LessonPlayer } from "@/features/lessons/components/lesson-player";
+import { getUpcomingSessions } from "@/features/booking/server/queries";
+import { SessionList } from "@/features/booking/components/session-list";
+
+async function CourseSessions({ courseId, slug }: { courseId: string; slug: string }) {
+  return <SessionList slug={slug} sessions={await getUpcomingSessions(courseId)} />;
+}
 
 async function CourseLessons({
   courseId,
@@ -110,6 +116,16 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <section aria-labelledby="about" className="glass mt-14 rounded-3xl p-6 sm:p-8">
           <h2 id="about" className="text-lg font-light">About this course</h2>
           <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-muted">{course.description}</p>
+        </section>
+
+        <section aria-labelledby="sessions-title" className="mt-14">
+          <p className="text-xs font-medium text-accent-2">Live sessions</p>
+          <h2 id="sessions-title" className="mb-6 mt-2 text-[clamp(1.6rem,3vw,2.25rem)] font-light tracking-[-0.02em]">
+            Book a seat with an instructor
+          </h2>
+          <Suspense fallback={<CardSkeleton lines={2} className="h-32" />}>
+            <CourseSessions courseId={course.id} slug={course.slug} />
+          </Suspense>
         </section>
 
         <section id="player" aria-labelledby="lessons-title" className="mt-14 scroll-mt-6">
